@@ -11,6 +11,7 @@ from collections.abc import Awaitable, Callable, Iterable, Iterator
 from functools import cache, partial, wraps
 from logging.handlers import QueueHandler, QueueListener
 from pathlib import Path
+from random import uniform
 from time import sleep
 from traceback import format_exception
 from typing import Any, Protocol, TextIO, overload
@@ -461,11 +462,14 @@ def retry(  # noqa: C901
     errors: tuple[type[Exception], ...],
     retry_hook: RetryHook | AsyncRetryHook = _default_retry_hook,
     number_of_attempts: int = 2,
+    jitter: float = 0.0,
 ) -> Callable:
     """
     This is a decorator which will retry a function a specified
-    number of times, with exponential backoff, if it raises one of the
-    specified errors types.
+    number of times, with exponential backoff and proportional jitter, if it
+    raises one of the specified error types.
+
+    The first failed attempt has an attempt number of one.
 
     Parameters:
         errors: A tuple of exception types which should trigger a retry.
@@ -475,7 +479,12 @@ def retry(  # noqa: C901
             retries are attempted.
         number_of_attempts: The total number of attempts to make, including
             the initial attempt.
+        jitter: The maximum fractional adjustment to each delay, between
+            zero and one. Defaults to `0.0` (no jitter).
     """
+    if not 0 <= jitter <= 1:
+        message: str = "jitter must be between 0 and 1"
+        raise ValueError(message)
 
     def decorating_function(function: Callable) -> Callable:
         if iscoroutinefunction(function):
@@ -513,7 +522,10 @@ def retry(  # noqa: C901
                             )
                         ):
                             raise
-                        await asyncio.sleep(2**__attempt_number)
+                        await asyncio.sleep(
+                            2**__attempt_number
+                            * uniform(1 - jitter, 1 + jitter)  # noqa: S311
+                        )
                         __attempt_number += 1
                         return await wrapper(
                             *args, __attempt_number=__attempt_number, **kwargs
@@ -537,7 +549,10 @@ def retry(  # noqa: C901
                             else retry_hook(error)
                         ):
                             raise
-                        sleep(2**__attempt_number)
+                        sleep(
+                            2**__attempt_number
+                            * uniform(1 - jitter, 1 + jitter)  # noqa: S311
+                        )
                         __attempt_number += 1
                         return wrapper(
                             *args, __attempt_number=__attempt_number, **kwargs
