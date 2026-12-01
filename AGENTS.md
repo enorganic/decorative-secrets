@@ -8,7 +8,7 @@ Use `make` targets when available for an operation. For example—to upgrade
 dependencies, always use `make upgrade`. To run *all* tests, use `make test`
 (to run individual tests use `hatch test`).
 
-Alway use `hatch run` rather than invoking the underlying virtual environment
+Always use `hatch run` rather than invoking the underlying virtual environment
 directly.
 
 Read `mkdocs.yaml` to discover project documentation.
@@ -16,7 +16,7 @@ Read `mkdocs.yaml` to discover project documentation.
 ## Human Controlled Changes
 
 Every tracked-file change in this repository requires step-by-step human
-confirmation. No plan, skill, or prior prompt may wave this workflow.
+confirmation. No plan, skill, or prior prompt may waive this workflow.
 
 ### Change Checkpoints
 
