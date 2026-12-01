@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import io
 import logging
+import random
 import signal
 import threading
 from collections.abc import Iterator
@@ -887,6 +888,27 @@ def test_retry_async_success() -> None:
         return "ok"
 
     assert asyncio.run(succeed()) == "ok"
+
+
+@pytest.mark.usefixtures("no_backoff")
+def test_retry_async_without_jitter_preserves_random_state() -> None:
+    """
+    An async retry with default jitter leaves the global random state intact.
+    """
+    calls: list[int] = []
+
+    @retry((ValueError,))
+    async def flaky() -> str:
+        calls.append(1)
+        if len(calls) < 2:
+            message: str = "boom"
+            raise ValueError(message)
+        return "ok"
+
+    initial_random_state = random.getstate()
+    assert asyncio.run(flaky()) == "ok"
+    assert len(calls) == 2
+    assert random.getstate() == initial_random_state
 
 
 @pytest.mark.usefixtures("no_backoff")

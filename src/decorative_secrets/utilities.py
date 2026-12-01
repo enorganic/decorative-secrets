@@ -524,7 +524,11 @@ def retry(  # noqa: C901
                             raise
                         await asyncio.sleep(
                             2**__attempt_number
-                            * uniform(1 - jitter, 1 + jitter)  # noqa: S311
+                            * (
+                                uniform(1 - jitter, 1 + jitter)  # noqa: S311
+                                if jitter
+                                else 1
+                            )
                         )
                         __attempt_number += 1
                         return await wrapper(
