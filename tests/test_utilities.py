@@ -4,16 +4,19 @@ import asyncio
 import contextlib
 import io
 import logging
+import random
 import signal
 import threading
 from collections.abc import Iterator
 from functools import partial
 from time import sleep
 from typing import TYPE_CHECKING
+from unittest.mock import AsyncMock, Mock, call
 
 import nest_asyncio  # type: ignore[import-untyped]
 import pytest
 
+from decorative_secrets import utilities
 from decorative_secrets.utilities import (
     _default_retry_hook,
     _run_with_sigalrm_timeout,
@@ -758,6 +761,34 @@ def test_create_async_log_warning_retry_hook_logs(
     assert any("boom" in record.getMessage() for record in caplog.records)
 
 
+@pytest.mark.parametrize("jitter", [0.0, 1.0])
+def test_retry_accepts_jitter_endpoints(jitter: float) -> None:
+    """
+    The jitter endpoints are accepted when creating and using a retry
+    decorator.
+    """
+
+    @retry((ValueError,), jitter=jitter)
+    def succeed() -> str:
+        return "ok"
+
+    assert succeed() == "ok"
+
+
+@pytest.mark.parametrize(
+    "jitter",
+    [-0.01, 1.01, float("nan")],
+    ids=["below_zero", "above_one", "nan"],
+)
+def test_retry_rejects_invalid_jitter(jitter: float) -> None:
+    """
+    Jitter outside the permitted range, including NaN, is rejected when
+    creating the decorator factory.
+    """
+    with pytest.raises(ValueError, match="jitter must be between 0 and 1"):
+        retry((ValueError,), jitter=jitter)
+
+
 def test_retry_sync_success() -> None:
     """
     A synchronous function which succeeds is called once and its value
@@ -772,6 +803,95 @@ def test_retry_sync_success() -> None:
 
     assert succeed() == "ok"
     assert len(calls) == 1
+
+
+@pytest.mark.usefixtures("no_backoff")
+def test_retry_sync_without_jitter_preserves_random_state() -> None:
+    """
+    A sync retry with default jitter leaves the global random state intact.
+    """
+    calls: list[int] = []
+
+    @retry((ValueError,))
+    def flaky() -> str:
+        calls.append(1)
+        if len(calls) < 2:
+            message: str = "boom"
+            raise ValueError(message)
+        return "ok"
+
+    initial_random_state = random.getstate()
+    assert flaky() == "ok"
+    assert len(calls) == 2
+    assert random.getstate() == initial_random_state
+
+
+def test_retry_synchronous_jitter_delays(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Synchronous retries sample the jitter bounds and scale each backoff
+    delay before sleeping.
+    """
+    uniform_mock: Mock = Mock(side_effect=[0.75, 1.25])
+    sleep_mock: Mock = Mock(return_value=None)
+    monkeypatch.setattr(utilities, "uniform", uniform_mock)
+    monkeypatch.setattr(utilities, "sleep", sleep_mock)
+    attempt_count: int = 0
+
+    @retry((ValueError,), number_of_attempts=3, jitter=0.25)
+    def flaky() -> str:
+        nonlocal attempt_count
+        attempt_count += 1
+        if attempt_count < 3:
+            message: str = "boom"
+            raise ValueError(message)
+        return "ok"
+
+    assert flaky() == "ok"
+    assert attempt_count == 3
+    assert uniform_mock.call_args_list == [
+        call(0.75, 1.25),
+        call(0.75, 1.25),
+    ]
+    assert sleep_mock.call_args_list == [call(1.5), call(5.0)]
+
+
+@pytest.mark.parametrize(
+    "jitter", [None, 0.0], ids=["omitted", "explicit_zero"]
+)
+def test_retry_synchronous_zero_jitter_delays(
+    monkeypatch: pytest.MonkeyPatch,
+    jitter: float | None,
+) -> None:
+    """
+    Omitted and explicit zero jitter use the exponential backoff delays
+    without sampling randomness.
+    """
+    uniform_mock: Mock = Mock()
+    sleep_mock: Mock = Mock(return_value=None)
+    monkeypatch.setattr(utilities, "uniform", uniform_mock)
+    monkeypatch.setattr(utilities, "sleep", sleep_mock)
+    attempt_count: int = 0
+    decorating_function: Callable = (
+        retry((ValueError,), number_of_attempts=3)
+        if jitter is None
+        else retry((ValueError,), number_of_attempts=3, jitter=jitter)
+    )
+
+    @decorating_function
+    def flaky() -> str:
+        nonlocal attempt_count
+        attempt_count += 1
+        if attempt_count < 3:
+            message: str = "boom"
+            raise ValueError(message)
+        return "ok"
+
+    assert flaky() == "ok"
+    assert attempt_count == 3
+    uniform_mock.assert_not_called()
+    assert sleep_mock.call_args_list == [call(2), call(4)]
 
 
 @pytest.mark.usefixtures("no_backoff")
@@ -887,6 +1007,97 @@ def test_retry_async_success() -> None:
         return "ok"
 
     assert asyncio.run(succeed()) == "ok"
+
+
+@pytest.mark.usefixtures("no_backoff")
+def test_retry_async_without_jitter_preserves_random_state() -> None:
+    """
+    An async retry with default jitter leaves the global random state intact.
+    """
+    calls: list[int] = []
+
+    @retry((ValueError,))
+    async def flaky() -> str:
+        calls.append(1)
+        if len(calls) < 2:
+            message: str = "boom"
+            raise ValueError(message)
+        return "ok"
+
+    initial_random_state = random.getstate()
+    assert asyncio.run(flaky()) == "ok"
+    assert len(calls) == 2
+    assert random.getstate() == initial_random_state
+
+
+def test_retry_asynchronous_jitter_delays(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Asynchronous retries sample the jitter bounds and scale each backoff
+    delay before awaiting sleep.
+    """
+    uniform_mock: Mock = Mock(side_effect=[0.75, 1.25])
+    sleep_mock: AsyncMock = AsyncMock(return_value=None)
+    monkeypatch.setattr(utilities, "uniform", uniform_mock)
+    monkeypatch.setattr(utilities.asyncio, "sleep", sleep_mock)
+    attempt_count: int = 0
+
+    @retry((ValueError,), number_of_attempts=3, jitter=0.25)
+    async def flaky() -> str:
+        nonlocal attempt_count
+        attempt_count += 1
+        if attempt_count < 3:
+            message: str = "boom"
+            raise ValueError(message)
+        return "ok"
+
+    assert asyncio.run(flaky()) == "ok"
+    assert attempt_count == 3
+    assert uniform_mock.call_args_list == [
+        call(0.75, 1.25),
+        call(0.75, 1.25),
+    ]
+    assert sleep_mock.call_count == 2
+    assert sleep_mock.await_args_list == [call(1.5), call(5.0)]
+
+
+@pytest.mark.parametrize(
+    "jitter", [None, 0.0], ids=["omitted", "explicit_zero"]
+)
+def test_retry_asynchronous_zero_jitter_delays(
+    monkeypatch: pytest.MonkeyPatch,
+    jitter: float | None,
+) -> None:
+    """
+    Omitted and explicit zero jitter await the exponential backoff delays
+    without sampling randomness.
+    """
+    uniform_mock: Mock = Mock()
+    sleep_mock: AsyncMock = AsyncMock(return_value=None)
+    monkeypatch.setattr(utilities, "uniform", uniform_mock)
+    monkeypatch.setattr(utilities.asyncio, "sleep", sleep_mock)
+    attempt_count: int = 0
+    decorating_function: Callable = (
+        retry((ValueError,), number_of_attempts=3)
+        if jitter is None
+        else retry((ValueError,), number_of_attempts=3, jitter=jitter)
+    )
+
+    @decorating_function
+    async def flaky() -> str:
+        nonlocal attempt_count
+        attempt_count += 1
+        if attempt_count < 3:
+            message: str = "boom"
+            raise ValueError(message)
+        return "ok"
+
+    assert asyncio.run(flaky()) == "ok"
+    assert attempt_count == 3
+    uniform_mock.assert_not_called()
+    assert sleep_mock.call_count == 2
+    assert sleep_mock.await_args_list == [call(2), call(4)]
 
 
 @pytest.mark.usefixtures("no_backoff")
