@@ -905,6 +905,12 @@ def get_databricks_workspace_client(
     )
 
 
+# Make cache invalidation accessible from the public function
+get_databricks_workspace_client.cache_clear = (  # type: ignore[attr-defined]
+    _get_env_databricks_workspace_client.cache_clear
+)
+
+
 def get_dbutils(
     host: str | None = None,
     account_id: str | None = None,
@@ -1170,6 +1176,12 @@ def get_databricks_secret(
         timeout=timeout,
         **get_prefixed_environ("DATABRICKS_", "ARM_", "GOOGLE_"),
     )
+
+
+# Make cache invalidation accessible from the public function
+get_databricks_secret.cache_clear = (  # type: ignore[attr-defined]
+    _get_secret.cache_clear
+)
 
 
 def _get_scope_key_secret(
