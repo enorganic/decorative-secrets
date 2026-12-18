@@ -13,7 +13,7 @@ from http import HTTPStatus
 from http.client import HTTPException, HTTPSConnection
 from shutil import which
 from subprocess import CalledProcessError
-from typing import TYPE_CHECKING, Any, TypedDict
+from typing import TYPE_CHECKING, Any, ParamSpec, Protocol, TypedDict, cast
 from urllib.request import urlopen
 
 from databricks.sdk import WorkspaceClient
@@ -840,6 +840,33 @@ def _get_env_databricks_workspace_client(
     return client
 
 
+_WorkspaceClientParameters = ParamSpec("_WorkspaceClientParameters")
+
+
+class _WorkspaceClientFunction(Protocol[_WorkspaceClientParameters]):
+    def __call__(
+        self,
+        *args: _WorkspaceClientParameters.args,
+        **kwargs: _WorkspaceClientParameters.kwargs,
+    ) -> WorkspaceClient: ...
+
+    cache_clear: Callable[[], None]
+
+
+def _expose_workspace_client_cache_clear(
+    function: Callable[_WorkspaceClientParameters, WorkspaceClient],
+) -> _WorkspaceClientFunction[_WorkspaceClientParameters]:
+    workspace_client_function = cast(
+        "_WorkspaceClientFunction[_WorkspaceClientParameters]",
+        function,
+    )
+    workspace_client_function.cache_clear = (
+        _get_env_databricks_workspace_client.cache_clear
+    )
+    return workspace_client_function
+
+
+@_expose_workspace_client_cache_clear
 def get_databricks_workspace_client(
     host: str | None = None,
     account_id: str | None = None,
@@ -903,12 +930,6 @@ def get_databricks_workspace_client(
         timeout=timeout,
         **get_prefixed_environ("DATABRICKS_", "ARM_", "GOOGLE_"),
     )
-
-
-# Make cache invalidation accessible from the public function
-get_databricks_workspace_client.cache_clear = (  # type: ignore[attr-defined]
-    _get_env_databricks_workspace_client.cache_clear
-)
 
 
 def get_dbutils(

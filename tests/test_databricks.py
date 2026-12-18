@@ -64,6 +64,8 @@ if TYPE_CHECKING:
 
     from decorative_secrets.databricks import _DatabricksAuthProfile
 
+    get_databricks_workspace_client.cache_clear()
+
 
 REPOSITORY_ROOT: Path = Path(__file__).resolve().parent.parent
 IS_DATABRICKS_RUNTIME_TASK_PY: Path = Path(__file__).resolve().parent / (
