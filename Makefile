@@ -4,7 +4,10 @@ MINIMUM_PYTHON_VERSION := 3.10
 
 # Create all environments
 install:
-	{ hatch --version || pipx install --upgrade hatch || python3 -m pip install --upgrade hatch ; } && \
+	bash scripts/install-databricks.sh && \
+	bash scripts/install-gh.sh && \
+	bash scripts/install-hatch.sh && \
+	export PATH="$$PATH:$$HOME/.local/bin" && \
 	hatch env create default && \
 	hatch env create docs && \
 	hatch env create hatch-test && \
