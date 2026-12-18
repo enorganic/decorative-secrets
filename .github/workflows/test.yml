@@ -46,7 +46,10 @@ jobs:
         - 3.14
     steps:
     - uses: actions/checkout@v7.0.1
-
+    - name: Install unzip on Windows
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: choco install unzip --yes --no-progress
     - uses: databricks/setup-cli@main
     - uses: 1password/install-cli-action@v4.1.0
     - name: Install Hatch
