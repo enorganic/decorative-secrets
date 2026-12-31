@@ -64,6 +64,7 @@ if TYPE_CHECKING:
 
     from decorative_secrets.databricks import _DatabricksAuthProfile
 
+    get_databricks_secret.cache_clear()
     get_databricks_workspace_client.cache_clear()
 
 
@@ -152,6 +153,36 @@ def test_apply_databricks_secret_arguments(
     finally:
         os.environ.clear()
         os.environ.update(env)
+
+
+def test_get_databricks_secret_cache_clear() -> None:
+    """
+    The public cache-clearing method forces a fresh Databricks secret lookup.
+    """
+    get_databricks_secret.cache_clear()
+    try:
+        assert (
+            get_databricks_secret("decorative-secrets-test", "my-secret-key")
+            == "my-secret-value"
+        )
+        assert _get_secret.cache_info().misses == 1
+        assert (
+            get_databricks_secret("decorative-secrets-test", "my-secret-key")
+            == "my-secret-value"
+        )
+        assert _get_secret.cache_info().hits == 1
+
+        get_databricks_secret.cache_clear()
+        assert _get_secret.cache_info().currsize == 0, (
+            "Public cache_clear did not empty the secret cache"
+        )
+        assert (
+            get_databricks_secret("decorative-secrets-test", "my-secret-key")
+            == "my-secret-value"
+        )
+        assert _get_secret.cache_info().misses == 1
+    finally:
+        get_databricks_secret.cache_clear()
 
 
 def test_get_databricks_secret_ignores_unrelated_env_changes(
@@ -245,6 +276,31 @@ def test_apply_databricks_secrets_arguments_timeout_expires(
     finally:
         os.environ.clear()
         os.environ.update(env)
+
+
+def test_get_databricks_workspace_client_cache_clear() -> None:
+    """
+    The public cache-clearing method invalidates cached workspace clients.
+    """
+    get_databricks_workspace_client.cache_clear()
+    try:
+        client: WorkspaceClient = get_databricks_workspace_client()
+        user_id: str | None = client.current_user.me().id
+        assert user_id
+        assert _get_env_databricks_workspace_client.cache_info().misses == 1
+        assert get_databricks_workspace_client() is client
+        assert _get_env_databricks_workspace_client.cache_info().hits == 1
+
+        get_databricks_workspace_client.cache_clear()
+        assert (
+            _get_env_databricks_workspace_client.cache_info().currsize == 0
+        ), "Public cache_clear did not empty the workspace-client cache"
+        replacement_client: WorkspaceClient = get_databricks_workspace_client()
+        assert replacement_client is not client
+        assert _get_env_databricks_workspace_client.cache_info().misses == 1
+        assert replacement_client.current_user.me().id == user_id
+    finally:
+        get_databricks_workspace_client.cache_clear()
 
 
 def test_pickle_workspace_client() -> None:

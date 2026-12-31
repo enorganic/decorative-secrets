@@ -13,7 +13,15 @@ from http import HTTPStatus
 from http.client import HTTPException, HTTPSConnection
 from shutil import which
 from subprocess import CalledProcessError
-from typing import TYPE_CHECKING, Any, ParamSpec, Protocol, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    ParamSpec,
+    Protocol,
+    TypedDict,
+    TypeVar,
+    cast,
+)
 from urllib.request import urlopen
 
 from databricks.sdk import WorkspaceClient
@@ -840,33 +848,41 @@ def _get_env_databricks_workspace_client(
     return client
 
 
-_WorkspaceClientParameters = ParamSpec("_WorkspaceClientParameters")
+_FunctionParameters = ParamSpec("_FunctionParameters")
+_FunctionReturn_co = TypeVar("_FunctionReturn_co", covariant=True)
 
 
-class _WorkspaceClientFunction(Protocol[_WorkspaceClientParameters]):
+class _FunctionWithCacheClear(
+    Protocol[_FunctionParameters, _FunctionReturn_co]
+):
     def __call__(
         self,
-        *args: _WorkspaceClientParameters.args,
-        **kwargs: _WorkspaceClientParameters.kwargs,
-    ) -> WorkspaceClient: ...
+        *args: _FunctionParameters.args,
+        **kwargs: _FunctionParameters.kwargs,
+    ) -> _FunctionReturn_co: ...
 
     cache_clear: Callable[[], None]
 
 
-def _expose_workspace_client_cache_clear(
-    function: Callable[_WorkspaceClientParameters, WorkspaceClient],
-) -> _WorkspaceClientFunction[_WorkspaceClientParameters]:
-    workspace_client_function = cast(
-        "_WorkspaceClientFunction[_WorkspaceClientParameters]",
-        function,
-    )
-    workspace_client_function.cache_clear = (
-        _get_env_databricks_workspace_client.cache_clear
-    )
-    return workspace_client_function
+class _ExposeCacheClear:
+    def __init__(self, cache_clear: Callable[[], None]) -> None:
+        self._cache_clear: Callable[[], None] = cache_clear
+
+    def __call__(
+        self,
+        function: Callable[_FunctionParameters, _FunctionReturn_co],
+    ) -> _FunctionWithCacheClear[_FunctionParameters, _FunctionReturn_co]:
+        function_with_cache_clear: _FunctionWithCacheClear[
+            _FunctionParameters, _FunctionReturn_co
+        ] = cast(
+            "_FunctionWithCacheClear[_FunctionParameters, _FunctionReturn_co]",
+            function,
+        )
+        function_with_cache_clear.cache_clear = self._cache_clear
+        return function_with_cache_clear
 
 
-@_expose_workspace_client_cache_clear
+@_ExposeCacheClear(_get_env_databricks_workspace_client.cache_clear)
 def get_databricks_workspace_client(
     host: str | None = None,
     account_id: str | None = None,
@@ -1097,6 +1113,7 @@ def _get_secret(
     ).secrets.get(scope, key)
 
 
+@_ExposeCacheClear(_get_secret.cache_clear)
 def get_databricks_secret(
     scope: str,
     key: str,
@@ -1197,12 +1214,6 @@ def get_databricks_secret(
         timeout=timeout,
         **get_prefixed_environ("DATABRICKS_", "ARM_", "GOOGLE_"),
     )
-
-
-# Make cache invalidation accessible from the public function
-get_databricks_secret.cache_clear = (  # type: ignore[attr-defined]
-    _get_secret.cache_clear
-)
 
 
 def _get_scope_key_secret(
