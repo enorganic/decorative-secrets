@@ -29,6 +29,10 @@ request. Each review comment is addressed in its own checkpoint.
    verify that the next identical lookup misses the cache and returns the
    expected value. Restore the environment and clear the cache during
    cleanup.
+5. Move the reusable typing adapter into `decorative_secrets._utilities`:
+   expose `FunctionParameters`, `FunctionReturn_co`,
+   `FunctionWithCacheClear`, and `ExposeCacheClear` publicly. Update the
+   Databricks imports and decorators to use the shared implementation.
 
 ## Verification
 
@@ -40,8 +44,12 @@ request. Each review comment is addressed in its own checkpoint.
   `hatch test -py 3.12 tests/test_databricks.py::test_get_databricks_secret_ignores_unrelated_env_changes`.
 - After each runtime-test checkpoint, run the new test with `hatch test`
   against the real Databricks workspace.
+- For checkpoint 5, verify that a temporary consumer can import the public
+  helpers independently of Databricks, use them with a different return
+  type, and retain argument and return-type checking.
 - After the final checkpoint, run `make test` for formatting, lint, type
-  checking, and the full suite.
+  checking, and the full suite. Use `OP_BIOMETRIC_UNLOCK_ENABLED=true` when
+  needed to select the working 1Password desktop integration.
 - Once an addressed change has been pushed and verified, reply to its
   review thread with the implementation and validation details, then
   resolve that thread. Leave outstanding threads open.

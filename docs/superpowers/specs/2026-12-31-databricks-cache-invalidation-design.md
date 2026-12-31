@@ -38,6 +38,13 @@ secret against the real Databricks workspace. Use existing authentication
 and environment handling; do not mock external systems or expose secrets
 in test output. Clear the affected cache during cleanup.
 
+For reuse in other modules, move the typing adapter into
+`decorative_secrets._utilities` and expose `FunctionParameters`,
+`FunctionReturn_co`, `FunctionWithCacheClear`, and `ExposeCacheClear` as
+public symbols. Databricks imports the decorator from that shared module.
+The adapter remains independent of Databricks types and preserves the
+decorated functions' signatures, return types, and runtime identities.
+
 ## Review and verification
 
 Follow the separate checkpoints in the
