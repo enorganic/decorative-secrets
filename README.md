@@ -88,7 +88,7 @@ def get_client(
     successful.
     
     Parameters:
-        client_id: An eplicitly passed OAuth 2 client ID
+        client_id: An explicitly passed OAuth 2 client ID
         client_secret: An explicitly passed OAuth 2 client secret
         client_id_databricks_secret: A databricks secrets scope and key
         from which to retrieve the client ID, if executed in a Databricks
