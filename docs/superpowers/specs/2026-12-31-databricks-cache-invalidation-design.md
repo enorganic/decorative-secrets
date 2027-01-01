@@ -90,6 +90,12 @@ the universal Hatch dependency lock for Python 3.11 and later, refresh the
 action commit lock, and upgrade the dependencies in each project environment
 through the same target. Preserve explicitly selected workflow branch refs.
 
+Accept the latest-release shortcut only when its tag starts with the
+requested product prefix before parsing the version. A mismatched prefix
+must fall through to the existing paginated release selection, which applies
+the same prefix requirement. This prevents a different product's versioned
+release from being selected in a shared repository.
+
 Align the project metadata, default environment, test matrix, and static
 analysis configuration with the Python 3.11 minimum.
 

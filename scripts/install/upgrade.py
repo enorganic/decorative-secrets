@@ -47,6 +47,7 @@ def get_latest_release(repository: str, prefix: str) -> dict[str, Any]:
         isinstance(release, dict)
         and not release.get("draft")
         and not release.get("prerelease")
+        and str(release.get("tag_name", "")).startswith(prefix)
         and parse_version(
             str(release.get("tag_name", "")).removeprefix(prefix)
         )

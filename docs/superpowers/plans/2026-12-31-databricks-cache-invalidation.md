@@ -52,6 +52,10 @@ request. Each review comment is addressed in its own checkpoint.
    and all existing environment dependency upgrades through `make upgrade`.
    Align the minimum supported Python version across project configuration
    and the musl Hatch bootstrap with Python 3.11.
+8. Address the release-prefix selection review comment:
+   require the latest release's tag to start with the requested product
+   prefix before accepting its semantic version. Keep the existing
+   paginated fallback for releases belonging to a different product.
 
 ## Verification
 
@@ -81,6 +85,10 @@ request. Each review comment is addressed in its own checkpoint.
   Exercise the complete `make upgrade` target in a disposable checkout,
   verify that old release pins and action tags advance, and ensure missing
   integrity metadata causes the updater to fail before writing files.
+- For checkpoint 8, reproduce the mismatched-prefix acceptance using live
+  GitHub release metadata, then verify that it is rejected after the fix.
+  Check matching product prefixes and an empty prefix against live releases,
+  and run formatting, lint, and type checks.
 - After the final checkpoint, run `make test` for formatting, lint, type
   checking, and the full suite. Use `OP_BIOMETRIC_UNLOCK_ENABLED=true` when
   needed to select the working 1Password desktop integration.
