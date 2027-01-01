@@ -85,7 +85,7 @@ def get_client(
     successful.
     
     Parameters:
-        client_id: An eplicitly passed OAuth 2 client ID
+        client_id: An explicitly passed OAuth 2 client ID
         client_secret: An explicitly passed OAuth 2 client secret
         client_id_databricks_secret: A databricks secrets scope and key
         from which to retrieve the client ID, if executed in a Databricks
@@ -95,7 +95,7 @@ def get_client(
         Runtime environment
         client_id_onepassword: A onepassword reference from which to retrieve
         the client ID. Note: the user will be prompted to login, if they have
-        not already done so, unless a `OP_SERVICE_ACCOUNT_TOKEN` environment
+        not already done so, unless a `OP_SERVICE_ACCOUNT_TOKEN` environment`
         variable has been set, and/or both both an `OP_CONNECT_HOST` and
         `OP_CONNECT_TOKEN` environment variable have been set.
         client_secret_onepassword: A onepassword reference from which to retrieve
