@@ -39,7 +39,6 @@ jobs:
         - windows-latest
         - macos-latest
         python:
-        - '3.10'
         - 3.11
         - 3.12
         - 3.13
@@ -55,7 +54,7 @@ jobs:
     - name: Install Hatch
       uses: pypa/hatch@install
     - name: test
-      run: hatch test -c
+      run: hatch test -c --python ${{ matrix.python }}
   success:
     name: success
     runs-on: ubuntu-latest

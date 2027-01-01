@@ -33,6 +33,25 @@ request. Each review comment is addressed in its own checkpoint.
    expose `FunctionParameters`, `FunctionReturn_co`,
    `FunctionWithCacheClear`, and `ExposeCacheClear` publicly. Update the
    Databricks imports and decorators to use the shared implementation.
+6. Address the Databricks Runtime installer PATH comment:
+   append `$HOME/bin` to the script's PATH when
+   `DATABRICKS_RUNTIME_VERSION` is set, before the initial executable
+   lookup. Preserve the caller's existing command priority and verify
+   both fresh installation and detection of an existing runtime install.
+7. Address installer artifact pinning and integrity verification in a
+   separate checkpoint, preserving the automatic bootstrap steps in
+   `make install`. Download fixed release assets and verify their reviewed
+   SHA-256 digests before extracting or executing them. Share download and
+   extraction handling across the three installers. Install a verified
+   actions-lock binary through gh's supported local-extension mechanism.
+   Use the musl Hatch fallback with a verified uv binary and
+   hash-locked, wheel-only Python dependencies.
+   Keep all installer scripts and supporting files under `scripts/install/`,
+   including the release-pin updater. Chain release-pin and workflow-version
+   updates, Hatch dependency lock generation, action commit lock generation,
+   and all existing environment dependency upgrades through `make upgrade`.
+   Align the minimum supported Python version across project configuration
+   and the musl Hatch bootstrap with Python 3.11.
 
 ## Verification
 
@@ -47,6 +66,21 @@ request. Each review comment is addressed in its own checkpoint.
 - For checkpoint 5, verify that a temporary consumer can import the public
   helpers independently of Databricks, use them with a different return
   type, and retain argument and return-type checking.
+- For checkpoint 6, run the real installer in an isolated Linux container
+  with the runtime installation flag set and `$HOME/bin` absent from the
+  caller's PATH. Verify that a fresh install succeeds and a repeat run
+  detects the installed CLI. Compare with the original script's failure.
+- For checkpoint 7, exercise fresh installs and repeat runs with real CLI
+  binaries in Linux containers, including the x86-64 and ARM64 musl Hatch
+  fallback.
+  Verify native macOS artifacts and extension registration in isolated
+  data directories. Corrupt a copied digest manifest and confirm a real
+  download is rejected before installation. Check all shell scripts with
+  `bash -n` and report Windows execution as unverified without a Windows
+  runner.
+  Exercise the complete `make upgrade` target in a disposable checkout,
+  verify that old release pins and action tags advance, and ensure missing
+  integrity metadata causes the updater to fail before writing files.
 - After the final checkpoint, run `make test` for formatting, lint, type
   checking, and the full suite. Use `OP_BIOMETRIC_UNLOCK_ENABLED=true` when
   needed to select the working 1Password desktop integration.

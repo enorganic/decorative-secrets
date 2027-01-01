@@ -1,0 +1,48 @@
+# Reviewed release pins and GitHub-published SHA-256 asset digests.
+# repository release-tag asset-name sha256
+
+# https://api.github.com/repos/databricks/cli/releases/tags/v1.34.0
+databricks/cli v1.34.0 databricks_cli_1.34.0_darwin_amd64.zip efb932ced17b2840e70e9f728acc3e8923bfb806cf88daaaf295d5bde066f2e7
+databricks/cli v1.34.0 databricks_cli_1.34.0_darwin_arm64.zip 9f1e429ab6ecb05d8037b75183952edd3678790fbcce5f2c78ec15c6cd6b58fc
+databricks/cli v1.34.0 databricks_cli_1.34.0_linux_amd64.zip 0f2a38c284b2c172a38c9317739d4080c7003c832daab6387a1bea1912dd8b79
+databricks/cli v1.34.0 databricks_cli_1.34.0_linux_arm64.zip 625644fbfa0a48ae68d15c3aa603fc1ec392ebe7623140a0bf5c8c33be8076d6
+databricks/cli v1.34.0 databricks_cli_1.34.0_windows_amd64.zip 86e9a164c1b6d46c2bf649f86dd5f8a45e611115bdf228d5665d971cfd4ea826
+databricks/cli v1.34.0 databricks_cli_1.34.0_windows_arm64.zip a2dcc172f0d1463960cdd2dceb96dddbb0d896393c50f29360601e3d3b681996
+
+# https://api.github.com/repos/cli/cli/releases/tags/v2.108.0
+cli/cli v2.108.0 gh_2.108.0_linux_386.tar.gz d49bb99ea094b012a1581b318b393c405cca8ff6e3b7f062cfe5678b8bd7ecaf
+cli/cli v2.108.0 gh_2.108.0_linux_amd64.tar.gz 09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
+cli/cli v2.108.0 gh_2.108.0_linux_arm64.tar.gz 46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02
+cli/cli v2.108.0 gh_2.108.0_linux_armv6.tar.gz f29480e946c6db6033b9da3ef9e335a123047db7f8b5093b01a742801d876460
+cli/cli v2.108.0 gh_2.108.0_macOS_amd64.zip 6cbee34b495083414c5d24539741b1cd0628ac96f8ee1007ca205f1a4a3f50c4
+cli/cli v2.108.0 gh_2.108.0_macOS_arm64.zip 1d64e18a3b08c9c22109179b4c7e71efee59851afdcf36a67f0dbedbb77dc509
+cli/cli v2.108.0 gh_2.108.0_windows_386.zip 98b271472aad678952b86dae3dc9a564b0f9699e1d9d43f48977e35c8407f47d
+cli/cli v2.108.0 gh_2.108.0_windows_amd64.zip fbf16c540c4c167fd0b55da15e52cd62ee47a36bdb54e3092583699eff301ef7
+cli/cli v2.108.0 gh_2.108.0_windows_arm64.zip b5c83ab9c836e89ebbe779902495565903b9eddf98688c7bf4af8898693c087e
+
+# https://api.github.com/repos/pypa/hatch/releases/tags/hatch-v1.18.2
+pypa/hatch hatch-v1.18.2 hatch-aarch64-apple-darwin.tar.gz 44a5efe2947fbb26ed0d659307ac656e7eee865b38e38234c496723d302106c4
+pypa/hatch hatch-v1.18.2 hatch-aarch64-unknown-linux-gnu.tar.gz 69124482ea3f24b6210c8bf8425011ad88bc1ec766f0c2fd577c4190ce98bfea
+pypa/hatch hatch-v1.18.2 hatch-i686-pc-windows-msvc.zip eb9c29dc5df9050eed9a12a62bc6d6108d42aeebf45fed3e36e5ccb7e6690bd0
+pypa/hatch hatch-v1.18.2 hatch-powerpc64le-unknown-linux-gnu.tar.gz a31338e0645837cfc14cea788fa090f3b08d8220adb4cbcec4877fabd33a565f
+pypa/hatch hatch-v1.18.2 hatch-x86_64-apple-darwin.tar.gz 0de7b98d9e382a6b6d56aa26c5007bdc17965ccdc361c731bd721c8c23395745
+pypa/hatch hatch-v1.18.2 hatch-x86_64-pc-windows-msvc.zip dd675c427238236769d3cf5849558dc92ffdb3a20544f4f5b6fa3ab43b1350a6
+pypa/hatch hatch-v1.18.2 hatch-x86_64-unknown-linux-gnu.tar.gz 6c2ab8feab580c96ebf7767ffcf73e39bf339989d2fe26be894cd62b47fad99c
+
+# https://api.github.com/repos/astral-sh/uv/releases/tags/0.14.0
+astral-sh/uv 0.14.0 uv-x86_64-unknown-linux-musl.tar.gz faea6f7a44be208b108a0356a889cad02491e558920276c8622cf8c9d2caca08
+astral-sh/uv 0.14.0 uv-aarch64-unknown-linux-musl.tar.gz b2e6fd5c9810c7a510850c23d53b673c46c38cbdf88c20c20a4e2f2fcc6c699c
+
+# https://api.github.com/repos/github/gh-actions-lock/releases/tags/v0.5.1
+github/gh-actions-lock v0.5.1 darwin-amd64 daed4b624525ca04e088e1310dd80e06a410116ece41554b9f1d582b93a2c909
+github/gh-actions-lock v0.5.1 darwin-arm64 223fa3e843a560a23964a5d0e037f500ad42b4e0c57b995f1ec99766355ae11e
+github/gh-actions-lock v0.5.1 freebsd-386 e671b157514b674ff831f0c847110be342a954ba1eb1a19352d7a8a4f082ebc8
+github/gh-actions-lock v0.5.1 freebsd-amd64 334009fb133bda0251ac62bffa891cf032d1ae57c6dec886c5b67cc4219cb188
+github/gh-actions-lock v0.5.1 freebsd-arm64 d615f5800d8bc9a1393a95baa22de88cf439d67d7ce46a177295e9c26da93f71
+github/gh-actions-lock v0.5.1 linux-386 2910948542e84058dd8fd4e4be6f0bc8d0643e31b6432c0ced19b7eaa506dc05
+github/gh-actions-lock v0.5.1 linux-amd64 94009f287cfcc046ff371824824c203a8a44c981ca2dac344052744897c29c3a
+github/gh-actions-lock v0.5.1 linux-arm 38102976e7a51deb6adc30a96a0991522718f0f63a3c17cd76a7c5130c030440
+github/gh-actions-lock v0.5.1 linux-arm64 b51f0ba96784950bf945272c7e0d3f9fb4c53d378b37070f8eb6cdbe71b190a8
+github/gh-actions-lock v0.5.1 windows-386.exe 3555e391bcefb610920e3db3e0e164fb6801b310c7fef2398d6f54c2b6b9a2a0
+github/gh-actions-lock v0.5.1 windows-amd64.exe 24377e9ed1f53d131157649741ac003fd563f0b4d21b4a7a978881f67a412888
+github/gh-actions-lock v0.5.1 windows-arm64.exe ef788440a3a822fdffb7b5b6682f91d30d3db0480575401ff5ee5ce70280e886

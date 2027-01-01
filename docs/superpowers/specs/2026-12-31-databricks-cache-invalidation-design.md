@@ -45,6 +45,54 @@ public symbols. Databricks imports the decorator from that shared module.
 The adapter remains independent of Databricks types and preserves the
 decorated functions' signatures, return types, and runtime identities.
 
+Address the follow-up installer review comments in separate checkpoints.
+For Databricks Runtime, append `$HOME/bin` to the bootstrap script's PATH
+before checking for an installed CLI. This matches the official runtime
+installation directory and preserves the caller's existing executable
+priority. Verify fresh installation and repeat-run detection with the real
+CLI. Then pin and verify downloaded installer artifacts in a separate
+checkpoint while retaining the default `make install` bootstrap behavior.
+
+Pin Databricks CLI 1.34.0, GitHub CLI 2.108.0, Hatch 1.18.2, uv 0.14.0,
+and actions-lock 0.5.1. Record the corresponding GitHub release asset
+SHA-256 digests in `scripts/install/installer-artifacts.sha256`; the shared download
+helper requires a matching reviewed entry and verifies the downloaded bytes
+before extraction or execution. Download Databricks binaries directly and
+limit elevation to installing the verified executable.
+
+Install GitHub CLI from its verified ZIP archive into `$HOME/.local/bin`
+on Windows. Retain discovery of an existing installation through the
+persisted Windows PATH. The Makefile already adds the user binary
+directory for the subsequent environment-creation steps.
+
+Install the verified actions-lock binary at a persistent versioned data
+path, then register it with `gh extension install .`. This uses gh's public
+local-extension interface and keeps its installation independent of GitHub
+authentication. For an update, revise the pin and digest, remove the
+registered extension, and rerun the installer.
+
+On x86-64 and ARM64 musl Linux, bootstrap uv from its verified release
+archive. The x86-64 standalone Hatch archive's bundled Python failed uv
+inspection during validation, so both musl architectures use this fallback.
+Create an isolated Hatch environment using the existing Python 3.11-or-later
+interpreter and install the pinned dependencies from
+`scripts/install/hatch-requirements.txt` with required hashes and wheels only.
+Regenerate that lock file from `scripts/install/hatch-requirements.in` using
+`make upgrade`. Keep existing-tool checks and the
+Databricks Runtime installation-directory handling.
+
+Keep the three entry points (`databricks.sh`, `gh.sh`, and `hatch.sh`), the
+shared `common.sh`, the artifact manifest, and both Hatch requirements files
+together in `scripts/install/`. Run `scripts/install/upgrade.py` from
+`make upgrade` to refresh release versions and published asset digests and
+advance versioned workflow actions to their latest stable tags. Regenerate
+the universal Hatch dependency lock for Python 3.11 and later, refresh the
+action commit lock, and upgrade the dependencies in each project environment
+through the same target. Preserve explicitly selected workflow branch refs.
+
+Align the project metadata, default environment, test matrix, and static
+analysis configuration with the Python 3.11 minimum.
+
 ## Review and verification
 
 Follow the separate checkpoints in the

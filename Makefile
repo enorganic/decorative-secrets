@@ -1,12 +1,12 @@
 SHELL := bash
 .PHONY: docs
-MINIMUM_PYTHON_VERSION := 3.10
+MINIMUM_PYTHON_VERSION := 3.11
 
 # Create all environments
 install:
-	bash scripts/install-databricks.sh && \
-	bash scripts/install-gh.sh && \
-	bash scripts/install-hatch.sh && \
+	bash scripts/install/databricks.sh && \
+	bash scripts/install/gh.sh && \
+	bash scripts/install/hatch.sh && \
 	export PATH="$$PATH:$$HOME/.local/bin" && \
 	hatch env create default && \
 	hatch env create docs && \
@@ -25,10 +25,15 @@ reinstall:
 distribute:
 	hatch build && hatch publish && rm -rf dist
 
-# This will upgrade all dependencies to the latest compatible version.
-# The same can be accomplished with `make reinstall`, but this
-# runs faster, because environments are not recreated.
+# Upgrade project dependencies, bootstrap release pins, and action locks.
 upgrade:
+	export PATH="$$PATH:$$HOME/.local/bin" && \
+	hatch run python scripts/install/upgrade.py && \
+	hatch run uv pip compile --upgrade --universal \
+	 --python-version $(MINIMUM_PYTHON_VERSION) --generate-hashes \
+	 --only-binary :all: --no-annotate --custom-compile-command 'make upgrade' \
+	 --output-file scripts/install/hatch-requirements.txt scripts/install/hatch-requirements.in && \
+	gh actions-lock --relock --no-interactive && \
 	hatch run dependence upgrade\
 	 --include-pointer /tool/hatch/envs/default\
 	 --include-pointer /project\
