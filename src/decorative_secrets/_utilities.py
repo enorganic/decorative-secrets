@@ -11,7 +11,7 @@ from shutil import which
 from subprocess import (
     CalledProcessError,
 )
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ParamSpec, Protocol, TypeVar, cast
 from urllib.request import urlopen
 
 import nest_asyncio  # type: ignore[import-untyped]
@@ -30,6 +30,46 @@ if TYPE_CHECKING:
 HOMEBREW_INSTALL_SH: str = (
     "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
 )
+
+
+FunctionParameters = ParamSpec("FunctionParameters")
+FunctionReturn_co = TypeVar("FunctionReturn_co", covariant=True)
+
+
+class FunctionWithCacheClear(Protocol[FunctionParameters, FunctionReturn_co]):
+    """
+    A callable with its original signature and a cache-clearing method.
+    """
+
+    def __call__(
+        self,
+        *args: FunctionParameters.args,
+        **kwargs: FunctionParameters.kwargs,
+    ) -> FunctionReturn_co: ...
+
+    cache_clear: Callable[[], None]
+
+
+class ExposeCacheClear:
+    """
+    Expose cache invalidation without wrapping the decorated function.
+    """
+
+    def __init__(self, cache_clear: Callable[[], None]) -> None:
+        self._cache_clear: Callable[[], None] = cache_clear
+
+    def __call__(
+        self,
+        function: Callable[FunctionParameters, FunctionReturn_co],
+    ) -> FunctionWithCacheClear[FunctionParameters, FunctionReturn_co]:
+        function_with_cache_clear: FunctionWithCacheClear[
+            FunctionParameters, FunctionReturn_co
+        ] = cast(
+            "FunctionWithCacheClear[FunctionParameters, FunctionReturn_co]",
+            function,
+        )
+        function_with_cache_clear.cache_clear = self._cache_clear
+        return function_with_cache_clear
 
 
 def install_brew(*, timeout: float | None = None) -> None:

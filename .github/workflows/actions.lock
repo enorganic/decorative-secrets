@@ -24,11 +24,11 @@ dependencies:
         repo_id: 197814629
     'databricks/setup-cli@main':
         ref: 'main'
-        commit: 'sha1-9625fdde9ba2607df0087e0d3ec7449198bf2180'
+        commit: 'sha1-d6159e42bf2213e1392ee66089e8cb402dd61764'
         owner_id: 4998052
         repo_id: 620442111
     'pypa/hatch@install':
         ref: 'install'
-        commit: 'sha1-f647ed70d49adb885f53a27d1c7f5bdaeacf2c60'
+        commit: 'sha1-1c37a87f6963361f9d6829f5cf11ad717a0e1f87'
         owner_id: 647025
         repo_id: 92997800

@@ -327,7 +327,7 @@ async def async_read_onepassword_secret(
     token: str | None = None,
     host: str | None = None,
     *,
-    timeout: float | None = 60,
+    timeout: float | None = 60,  # noqa: ASYNC109 - public CLI timeout
 ) -> str:
     """
     Asynchronously read a secret from 1Password using either the

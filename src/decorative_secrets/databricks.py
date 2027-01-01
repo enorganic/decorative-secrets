@@ -21,6 +21,7 @@ from databricks.sdk.config import Config
 from databricks.sdk.errors import DatabricksError
 
 from decorative_secrets._utilities import (
+    ExposeCacheClear,
     get_prefixed_environ,
     which_brew,
     which_winget,
@@ -840,6 +841,7 @@ def _get_env_databricks_workspace_client(
     return client
 
 
+@ExposeCacheClear(_get_env_databricks_workspace_client.cache_clear)
 def get_databricks_workspace_client(
     host: str | None = None,
     account_id: str | None = None,
@@ -1070,6 +1072,7 @@ def _get_secret(
     ).secrets.get(scope, key)
 
 
+@ExposeCacheClear(_get_secret.cache_clear)
 def get_databricks_secret(
     scope: str,
     key: str,
